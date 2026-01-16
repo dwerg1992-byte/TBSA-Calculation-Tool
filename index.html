@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TBSA Practice Tool - Lund and Browder Method</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #7c3aed 50%, #ec4899 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+            max-width: 1400px;
+            width: 100%;
+            padding: 50px;
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        h1 {
+            background: linear-gradient(135deg, #1e3a8a, #7c3aed, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 3.5em;
+            font-weight: 800;
+            letter-spacing: -2px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 40px;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+        
+        .progress-bar {
+            background: #f1f5f9;
+            height: 40px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #1e3a8a 0%, #7c3aed 50%, #ec4899 100%);
+            height: 100%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1em;
+            position: relative;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .scenario-box {
+            background: linear-gradient(135deg, #eff6ff 0%, #fdf4ff 100%);
+            border-left: 6px solid #7c3aed;
+            padding: 30px;
+            margin-bottom: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.1);
+        }
+        
+        .scenario-title {
+            color: #1e3a8a;
+            font-size: 1.8em;
+            font-weight: 800;
+            margin-bottom: 15px;
+            letter-spacing: -0.5px;
+        }
+        
+        .scenario-description {
+            color: #334155;
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+        
+        .clinical-note {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px 20px;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+        
+        .clinical-note-title {
+            color: #92400e;
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        
+        .clinical-note-text {
+            color: #78350f;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+        
+        .difficulty-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 24px;
+            font-size: 0.9em;
+            font-weight: 700;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .easy { background: #d1fae5; color: #065f46; }
+        .moderate { background: #fef3c7; color: #92400e; }
+        .complex { background: #fee2e2; color: #991b1b; }
+        
+        .body-diagram-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            margin: 40px 0;
+        }
+        
+        @media (max-width: 1024px) {
+            .body-diagram-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .body-view {
+            text-align: center;
+            background: #f8fafc;
+            padding: 30px;
+            border-radius: 16px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .view-label {
+            font-weight: 800;
+            color: #1e3a8a;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            letter-spacing: -0.5px;
+        }
+        
+        svg {
+            border: 3px solid #cbd5e1;
+            border-radius: 12px;
+            cursor: pointer;
+            background: white;
+            transition: transform 0.3s ease;
+        }
+        
+        svg:hover {
+            transform: scale(1.02);
+        }
+        
+        .body-part {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .body-part:hover {
+            opacity: 0.7;
+            stroke-width: 3;
+        }
+        
+        .body-part.selected {
+            fill: #ef4444 !important;
+            stroke: #991b1b;
+            stroke-width: 3;
+            animation: pulse 0.3s ease;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .selection-panel {
+            background: white;
+            border: 3px solid #7c3aed;
+            border-radius: 16px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 4px 16px rgba(124, 58, 237, 0.15);
+        }
+        
+        .selection-title {
+            color: #1e3a8a;
+            font-weight: 800;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            letter-spacing: -0.5px;
+        }
+        
+        .selected-areas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            min-height: 50px;
+        }
+        
+        .area-tag {
+            background: linear-gradient(135deg, #7c3aed, #ec4899);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 24px;
+            font-size: 0.95em;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+            animation: tagSlideIn 0.3s ease;
+        }
+        
+        @keyframes tagSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .area-tag .percentage {
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            background: rgba(255,255,255,0.3);
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+        
+        .area-tag .remove {
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.3em;
+            transition: transform 0.2s ease;
+        }
+        
+        .area-tag .remove:hover {
+            transform: scale(1.3);
+            color: #fecaca;
+        }
+        
+        .calculation-display {
+            background: linear-gradient(135deg, #eff6ff 0%, #fdf4ff 100%);
+            border: 3px solid #7c3aed;
+            border-radius: 16px;
+            padding: 40px;
+            margin: 30px 0;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(124, 58, 237, 0.2);
+        }
+        
+        .tbsa-result {
+            font-size: 5em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e3a8a, #7c3aed, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 15px 0;
+            letter-spacing: -3px;
+            font-family: 'Space Mono', monospace;
+        }
+        
+        .calculation-label {
+            color: #64748b;
+            font-size: 1.2em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 18px 40px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3a8a, #7c3aed);
+            color: white;
+            box-shadow: 0 8px 24px rgba(124, 58, 237, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(124, 58, 237, 0.5);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #334155;
+            border: 2px solid #cbd5e1;
+        }
+        
+        .btn-secondary:hover {
+            background: #e2e8f0;
+            border-color: #94a3b8;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: white;
+            box-shadow: 0 8px 24px rgba(245, 158, 11, 0.4);
+        }
+        
+        .btn-warning:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(245, 158, 11, 0.5);
+        }
+        
+        .feedback {
+            margin-top: 30px;
+            padding: 30px;
+            border-radius: 16px;
+            font-size: 1.1em;
+            line-height: 1.8;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .feedback.correct {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            border: 3px solid #10b981;
+            color: #065f46;
+        }
+        
+        .feedback.incorrect {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            border: 3px solid #ef4444;
+            color: #991b1b;
+        }
+        
+        .feedback-title {
+            font-weight: 800;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            letter-spacing: -0.5px;
+        }
+        
+        .feedback-explanation {
+            margin-top: 15px;
+            padding: 20px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        
+        .correct-areas-list {
+            margin-top: 15px;
+            padding: 20px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 12px;
+        }
+        
+        .correct-areas-list ul {
+            margin-left: 25px;
+            margin-top: 10px;
+        }
+        
+        .correct-areas-list li {
+            margin: 8px 0;
+            font-weight: 600;
+        }
+        
+        .reference-chart {
+            background: white;
+            border: 3px solid #7c3aed;
+            border-radius: 16px;
+            padding: 40px;
+            margin: 30px 0;
+            box-shadow: 0 8px 24px rgba(124, 58, 237, 0.15);
+        }
+        
+        .chart-title {
+            color: #1e3a8a;
+            font-weight: 800;
+            margin-bottom: 30px;
+            font-size: 1.8em;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+        
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        
+        .chart-item {
+            background: linear-gradient(135deg, #eff6ff 0%, #fdf4ff 100%);
+            padding: 15px 20px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid #e2e8f0;
+            transition: all 0.2s ease;
+        }
+        
+        .chart-item:hover {
+            border-color: #7c3aed;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.2);
+        }
+        
+        .chart-item-label {
+            font-weight: 600;
+            color: #334155;
+        }
+        
+        .chart-item-value {
+            color: #7c3aed;
+            font-weight: 800;
+            font-size: 1.3em;
+            font-family: 'Space Mono', monospace;
+        }
+        
+        .completion-screen {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .completion-icon {
+            font-size: 6em;
+            margin-bottom: 30px;
+            animation: bounce 1s ease infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .completion-title {
+            background: linear-gradient(135deg, #1e3a8a, #7c3aed, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 3.5em;
+            font-weight: 800;
+            margin-bottom: 20px;
+            letter-spacing: -2px;
+        }
+        
+        .completion-stats {
+            background: linear-gradient(135deg, #eff6ff 0%, #fdf4ff 100%);
+            border-radius: 16px;
+            padding: 40px;
+            margin: 40px 0;
+            border: 3px solid #7c3aed;
+            box-shadow: 0 8px 24px rgba(124, 58, 237, 0.2);
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 0;
+            border-bottom: 2px solid #e2e8f0;
+            font-size: 1.3em;
+        }
+        
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+        
+        .stat-label {
+            font-weight: 600;
+            color: #334155;
+        }
+        
+        .stat-value {
+            background: linear-gradient(135deg, #1e3a8a, #7c3aed, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            font-family: 'Space Mono', monospace;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .instructions {
+            background: linear-gradient(135deg, #dbeafe, #e0e7ff);
+            border-left: 6px solid #3b82f6;
+            padding: 30px;
+            margin-bottom: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+        }
+        
+        .instructions h3 {
+            color: #1e40af;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        
+        .instructions ul {
+            margin-left: 25px;
+            line-height: 2;
+        }
+        
+        .instructions li {
+            color: #1e3a8a;
+            font-weight: 500;
+            margin: 10px 0;
+        }
+        
+        .instructions strong {
+            color: #1e40af;
+            font-weight: 700;
+        }
+        
+        .empty-state {
+            color: #94a3b8;
+            font-style: italic;
+            padding: 20px;
+            text-align: center;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔥 TBSA Practice Tool</h1>
+        <p class="subtitle">Interactive Lund and Browder Method Practice</p>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar" style="width: 0%">Case 0 of 5</div>
+        </div>
+        
+        <div id="instructionsScreen">
+            <div class="instructions">
+                <h3>📋 Instructions</h3>
+                <ul>
+                    <li>You will practice calculating Total Body Surface Area (TBSA) using the Lund and Browder method</li>
+                    <li>Read each case scenario carefully, including clinical notes</li>
+                    <li>Click on body parts in the diagrams to select burned areas</li>
+                    <li><strong>Anatomical positioning:</strong> In the anterior view, the patient faces you (their right side is on your left)</li>
+                    <li>Your TBSA calculation updates automatically as you select areas</li>
+                    <li>Submit your answer when you're confident in your calculation</li>
+                    <li>Receive immediate feedback with detailed explanations</li>
+                    <li>Complete all 5 realistic case scenarios to finish the practice</li>
+                </ul>
+            </div>
+            
+            <div class="reference-chart">
+                <div class="chart-title">📊 Lund and Browder Chart Reference (Adult)</div>
+                <div class="chart-grid">
+                    <div class="chart-item">
+                        <span class="chart-item-label">Anterior Head</span>
+                        <span class="chart-item-value">3.5%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Posterior Head</span>
+                        <span class="chart-item-value">3.5%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Anterior Neck</span>
+                        <span class="chart-item-value">1%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Posterior Neck</span>
+                        <span class="chart-item-value">1%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Anterior Trunk</span>
+                        <span class="chart-item-value">13%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Posterior Trunk</span>
+                        <span class="chart-item-value">13%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Right Buttock</span>
+                        <span class="chart-item-value">2.5%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Left Buttock</span>
+                        <span class="chart-item-value">2.5%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Genitalia</span>
+                        <span class="chart-item-value">1%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Anterior Right Upper Arm</span>
+                        <span class="chart-item-value">2%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Posterior Right Upper Arm</span>
+                        <span class="chart-item-value">2%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Anterior Left Upper Arm</span>
+                        <span class="chart-item-value">2%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Posterior Left Upper Arm</span>
+                        <span class="chart-item-value">2%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Anterior Right Lower Arm</span>
+                        <span class="chart-item-value">1.5%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Posterior Right Lower Arm</span>
+                        <span class="chart-item-value">1.5%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Anterior Left Lower Arm</span>
+                        <span class="chart-item-value">1.5%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Posterior Left Lower Arm</span>
+                        <span class="chart-item-value">1.5%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Anterior Right Hand</span>
+                        <span class="chart-item-value">1.25%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Posterior Right Hand</span>
+                        <span class="chart-item-value">1.25%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Anterior Left Hand</span>
+                        <span class="chart-item-value">1.25%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Posterior Left Hand</span>
+                        <span class="chart-item-value">1.25%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Anterior Right Thigh</span>
+                        <span class="chart-item-value">4.75%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Posterior Right Thigh</span>
+                        <span class="chart-item-value">4.75%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Anterior Left Thigh</span>
+                        <span class="chart-item-value">4.75%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Posterior Left Thigh</span>
+                        <span class="chart-item-value">4.75%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Anterior Right Leg</span>
+                        <span class="chart-item-value">3.5%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Posterior Right Leg</span>
+                        <span class="chart-item-value">3.5%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Anterior Left Leg</span>
+                        <span class="chart-item-value">3.5%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Posterior Left Leg</span>
+                        <span class="chart-item-value">3.5%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Anterior Right Foot</span>
+                        <span class="chart-item-value">1.75%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Posterior Right Foot</span>
+                        <span class="chart-item-value">1.75%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Anterior Left Foot</span>
+                        <span class="chart-item-value">1.75%</span>
+                    </div>
+                    <div class="chart-item">
+                        <span class="chart-item-label">Posterior Left Foot</span>
+                        <span class="chart-item-value">1.75%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-primary" onclick="startPractice()">🚀 Start Practice</button>
+            </div>
+        </div>
+        
+        <div id="practiceScreen" class="hidden">
+            <div class="scenario-box">
+                <div class="scenario-title" id="scenarioTitle"></div>
+                <div class="scenario-description" id="scenarioDescription"></div>
+                <div class="clinical-note">
+                    <div class="clinical-note-title">📋 Clinical Note:</div>
+                    <div class="clinical-note-text" id="clinicalNote"></div>
+                </div>
+                <div class="difficulty-badge" id="difficultyBadge"></div>
+            </div>
+            
+            <div class="body-diagram-container">
+                <div class="body-view">
+                    <div class="view-label">Anterior View</div>
+                    <svg width="300" height="520" viewBox="0 0 300 520" id="anteriorSvg"></svg>
+                </div>
+                <div class="body-view">
+                    <div class="view-label">Posterior View</div>
+                    <svg width="300" height="520" viewBox="0 0 300 520" id="posteriorSvg"></svg>
+                </div>
+            </div>
+            
+            <div class="selection-panel">
+                <div class="selection-title">Selected Burned Areas</div>
+                <div class="selected-areas" id="selectedAreas">
+                    <div class="empty-state">Click on body parts to select burned areas</div>
+                </div>
+            </div>
+            
+            <div class="calculation-display">
+                <div class="calculation-label">Your Calculated TBSA</div>
+                <div class="tbsa-result" id="tbsaDisplay">0%</div>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-secondary" onclick="clearSelection()">🔄 Clear Selection</button>
+                <button class="btn-primary" onclick="submitAnswer()" id="submitBtn">✓ Submit Answer</button>
+            </div>
+            
+            <div id="feedbackArea"></div>
+        </div>
+        
+        <div id="completionScreen" class="hidden">
+            <div class="completion-icon">🎉</div>
+            <div class="completion-title">Practice Complete!</div>
+            <p class="subtitle">Excellent work! Here's your performance summary:</p>
+            
+            <div class="completion-stats">
+                <div class="stat-row">
+                    <span class="stat-label">Total Cases</span>
+                    <span class="stat-value">5</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Correct on First Try</span>
+                    <span class="stat-value" id="correctCount">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Accuracy Rate</span>
+                    <span class="stat-value" id="accuracyPercent">0%</span>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-primary" onclick="restartPractice()">🔄 Practice Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const bodyPartPercentages = {
+            'anterior-head': 3.5,
+            'posterior-head': 3.5,
+            'anterior-neck': 1,
+            'posterior-neck': 1,
+            'anterior-trunk': 13,
+            'right-anterior-trunk': 6.5,
+            'left-anterior-trunk': 6.5,
+            'posterior-trunk': 13,
+            'right-buttock': 2.5,
+            'left-buttock': 2.5,
+            'genitalia': 1,
+            'anterior-right-upper-arm': 2,
+            'posterior-right-upper-arm': 2,
+            'anterior-left-upper-arm': 2,
+            'posterior-left-upper-arm': 2,
+            'anterior-right-lower-arm': 1.5,
+            'posterior-right-lower-arm': 1.5,
+            'anterior-left-lower-arm': 1.5,
+            'posterior-left-lower-arm': 1.5,
+            'anterior-right-hand': 1.25,
+            'posterior-right-hand': 1.25,
+            'anterior-left-hand': 1.25,
+            'posterior-left-hand': 1.25,
+            'anterior-right-thigh': 4.75,
+            'posterior-right-thigh': 4.75,
+            'anterior-left-thigh': 4.75,
+            'posterior-left-thigh': 4.75,
+            'anterior-right-leg': 3.5,
+            'posterior-right-leg': 3.5,
+            'anterior-left-leg': 3.5,
+            'posterior-left-leg': 3.5,
+            'anterior-right-foot': 1.75,
+            'posterior-right-foot': 1.75,
+            'anterior-left-foot': 1.75,
+            'posterior-left-foot': 1.75
+        };
+
+        const bodyPartLabels = {
+            'anterior-head': 'Anterior Head',
+            'posterior-head': 'Posterior Head',
+            'anterior-neck': 'Anterior Neck',
+            'posterior-neck': 'Posterior Neck',
+            'anterior-trunk': 'Anterior Trunk',
+            'right-anterior-trunk': 'Right Anterior Trunk',
+            'left-anterior-trunk': 'Left Anterior Trunk',
+            'posterior-trunk': 'Posterior Trunk',
+            'right-buttock': 'Right Buttock',
+            'left-buttock': 'Left Buttock',
+            'genitalia': 'Genitalia',
+            'anterior-right-upper-arm': 'Anterior Right Upper Arm',
+            'posterior-right-upper-arm': 'Posterior Right Upper Arm',
+            'anterior-left-upper-arm': 'Anterior Left Upper Arm',
+            'posterior-left-upper-arm': 'Posterior Left Upper Arm',
+            'anterior-right-lower-arm': 'Anterior Right Lower Arm',
+            'posterior-right-lower-arm': 'Posterior Right Lower Arm',
+            'anterior-left-lower-arm': 'Anterior Left Lower Arm',
+            'posterior-left-lower-arm': 'Posterior Left Lower Arm',
+            'anterior-right-hand': 'Anterior Right Hand',
+            'posterior-right-hand': 'Posterior Right Hand',
+            'anterior-left-hand': 'Anterior Left Hand',
+            'posterior-left-hand': 'Posterior Left Hand',
+            'anterior-right-thigh': 'Anterior Right Thigh',
+            'posterior-right-thigh': 'Posterior Right Thigh',
+            'anterior-left-thigh': 'Anterior Left Thigh',
+            'posterior-left-thigh': 'Posterior Left Thigh',
+            'anterior-right-leg': 'Anterior Right Leg',
+            'posterior-right-leg': 'Posterior Right Leg',
+            'anterior-left-leg': 'Anterior Left Leg',
+            'posterior-left-leg': 'Posterior Left Leg',
+            'anterior-right-foot': 'Anterior Right Foot',
+            'posterior-right-foot': 'Posterior Right Foot',
+            'anterior-left-foot': 'Anterior Left Foot',
+            'posterior-left-foot': 'Posterior Left Foot'
+        };
+
+        const scenarios = [
+            {
+                title: "Case 1: Kitchen Fire - Hot Oil Splash",
+                description: "A 45-year-old female sustained burns while cooking. Hot oil splashed onto her face (anterior head), anterior neck, anterior chest (anterior trunk), and the palms of both hands while trying to extinguish a grease fire.",
+                clinicalNote: "Partial thickness burns to facial area and palmar surfaces of hands. Patient reports immediate pain and blistering.",
+                difficulty: "easy",
+                correctAreas: ['anterior-head', 'anterior-neck', 'anterior-trunk', 'anterior-right-hand', 'anterior-left-hand'],
+                correctTBSA: 20,
+                explanation: "Anterior head (3.5%) + Anterior neck (1%) + Anterior trunk (13%) + Anterior right hand (1.25%) + Anterior left hand (1.25%) = 20% TBSA"
+            },
+            {
+                title: "Case 2: House Fire - Bedroom Escape",
+                description: "A 32-year-old male escaped through flames. He sustained burns to the back of his head (posterior head), posterior neck, entire back (posterior trunk and both buttocks), and the back of both lower legs while shielding his face and running forward.",
+                clinicalNote: "Deep partial thickness burns with areas of full thickness. Pattern consistent with exposure while moving away from heat source.",
+                difficulty: "moderate",
+                correctAreas: ['posterior-head', 'posterior-neck', 'posterior-trunk', 'right-buttock', 'left-buttock', 'posterior-right-leg', 'posterior-left-leg'],
+                correctTBSA: 29.5,
+                explanation: "Posterior head (3.5%) + Posterior neck (1%) + Posterior trunk (13%) + Right buttock (2.5%) + Left buttock (2.5%) + Posterior right leg (3.5%) + Posterior left leg (3.5%) = 29.5% TBSA"
+            },
+            {
+                title: "Case 3: Industrial Accident - Chemical Exposure",
+                description: "A 28-year-old worker sustained chemical burns when a container ruptured from his right side. Burns affect the front of his right upper arm, front of right lower arm, palm of right hand, and right side of his anterior chest (right half of anterior trunk).",
+                clinicalNote: "Chemical burns with delayed presentation. Affected areas show erythema and skin breakdown on the right side of body.",
+                difficulty: "easy",
+                correctAreas: ['anterior-right-upper-arm', 'anterior-right-lower-arm', 'anterior-right-hand', 'right-anterior-trunk'],
+                correctTBSA: 11.25,
+                explanation: "Anterior right upper arm (2%) + Anterior right lower arm (1.5%) + Anterior right hand (1.25%) + Right anterior trunk (6.5%) = 11.25% TBSA"
+            },
+            {
+                title: "Case 4: Electrical Burn - High Voltage Contact",
+                description: "A 38-year-old electrician contacted a live wire. Entry point at the palm of right hand (anterior right hand) with exit through the soles of both feet (posterior surfaces). Current pathway caused circumferential burns to the entire right lower arm (anterior and posterior), front of both lower legs, and both feet (anterior and posterior surfaces).",
+                clinicalNote: "Electrical injury with entry and exit wounds. Deep tissue damage suspected beneath visible burns. Note the full-thickness nature of entry and exit wounds.",
+                difficulty: "complex",
+                correctAreas: ['anterior-right-hand', 'anterior-right-lower-arm', 'posterior-right-lower-arm', 'anterior-right-leg', 'anterior-left-leg', 'anterior-right-foot', 'posterior-right-foot', 'anterior-left-foot', 'posterior-left-foot'],
+                correctTBSA: 18.25,
+                explanation: "Anterior right hand (1.25%) + Anterior right lower arm (1.5%) + Posterior right lower arm (1.5%) + Anterior right leg (3.5%) + Anterior left leg (3.5%) + Anterior right foot (1.75%) + Posterior right foot (1.75%) + Anterior left foot (1.75%) + Posterior left foot (1.75%) = 18.25% TBSA. Note: Electrical burns often have more extensive deep tissue damage than surface appearance suggests."
+            },
+            {
+                title: "Case 5: Flame Burn - Clothing Ignition",
+                description: "A 52-year-old sustained burns when clothing caught fire while camping. Burns are circumferential affecting anterior and posterior trunk, anterior and posterior surfaces of both thighs, and genitalia. The patient rolled on the ground which caused both front and back of thighs to burn.",
+                clinicalNote: "Circumferential trunk and thigh burns. Patient was wearing synthetic clothing which melted onto skin. Critical burn requiring immediate transfer to burn center.",
+                difficulty: "complex",
+                correctAreas: ['anterior-trunk', 'posterior-trunk', 'anterior-right-thigh', 'posterior-right-thigh', 'anterior-left-thigh', 'posterior-left-thigh', 'genitalia'],
+                correctTBSA: 46,
+                explanation: "Anterior trunk (13%) + Posterior trunk (13%) + Anterior right thigh (4.75%) + Posterior right thigh (4.75%) + Anterior left thigh (4.75%) + Posterior left thigh (4.75%) + Genitalia (1%) = 46% TBSA. This is a critical burn requiring aggressive fluid resuscitation."
+            }
+        ];
+
+        let currentCase = 0;
+        let selectedParts = [];
+        let correctCount = 0;
+        let hasSubmitted = false;
+
+        function startPractice() {
+            document.getElementById('instructionsScreen').classList.add('hidden');
+            document.getElementById('practiceScreen').classList.remove('hidden');
+            loadCase(0);
+        }
+
+        function loadCase(caseIndex) {
+            currentCase = caseIndex;
+            hasSubmitted = false;
+            selectedParts = [];
+            
+            const scenario = scenarios[caseIndex];
+            
+            document.getElementById('scenarioTitle').textContent = scenario.title;
+            document.getElementById('scenarioDescription').textContent = scenario.description;
+            document.getElementById('clinicalNote').textContent = scenario.clinicalNote;
+            
+            const badge = document.getElementById('difficultyBadge');
+            badge.textContent = scenario.difficulty.charAt(0).toUpperCase() + scenario.difficulty.slice(1);
+            badge.className = 'difficulty-badge ' + scenario.difficulty;
+            
+            const progressPercent = ((caseIndex + 1) / 5) * 100;
+            document.getElementById('progressBar').textContent = `Case ${caseIndex + 1} of 5`;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+            
+            document.getElementById('feedbackArea').innerHTML = '';
+            
+            createBodyDiagrams();
+            updateDisplay();
+        }
+
+        function createBodyDiagrams() {
+            createAnteriorDiagram();
+            createPosteriorDiagram();
+        }
+
+        function createAnteriorDiagram() {
+            const svg = document.getElementById('anteriorSvg');
+            svg.innerHTML = '';
+            
+            // ANTERIOR VIEW - Patient facing you (their right is on viewer's left)
+            
+            // Anterior Head - more realistic oval face shape
+            const anteriorHead = createEllipse('anterior-head', 150, 35, 28, 35);
+            svg.appendChild(anteriorHead);
+            
+            // Anterior Neck - narrower, more realistic
+            const anteriorNeck = createPath('anterior-neck', 'M 138 68 Q 135 75, 135 83 L 165 83 Q 165 75, 162 68 Z');
+            svg.appendChild(anteriorNeck);
+            
+            // Anterior Trunk - split into right and left halves
+            const rightAnteriorTrunk = createPath('right-anterior-trunk', 'M 150 83 L 165 83 L 185 95 Q 195 100, 200 110 L 205 155 Q 207 170, 205 185 L 150 185 L 150 83 Z');
+            svg.appendChild(rightAnteriorTrunk);
+            
+            const leftAnteriorTrunk = createPath('left-anterior-trunk', 'M 150 83 L 135 83 L 115 95 Q 105 100, 100 110 L 95 155 Q 93 170, 95 185 L 150 185 L 150 83 Z');
+            svg.appendChild(leftAnteriorTrunk);
+            
+            // Genitalia - smaller, more discreet
+            const genitalia = createPath('genitalia', 'M 140 185 Q 138 190, 140 195 L 160 195 Q 162 190, 160 185 Z');
+            svg.appendChild(genitalia);
+            
+            // LEFT ARM (Patient's left, viewer's right) - more realistic arm shapes
+            const anteriorLeftUpperArm = createPath('anterior-left-upper-arm', 'M 185 95 Q 195 100, 205 105 Q 215 115, 218 130 Q 220 145, 218 158 L 205 158 Q 202 145, 200 130 Q 197 115, 190 105 Z');
+            svg.appendChild(anteriorLeftUpperArm);
+            
+            const anteriorLeftLowerArm = createPath('anterior-left-lower-arm', 'M 205 158 L 218 158 Q 220 165, 222 175 Q 225 190, 227 205 L 217 207 Q 215 192, 213 177 Q 210 165, 207 158 Z');
+            svg.appendChild(anteriorLeftLowerArm);
+            
+            const anteriorLeftHand = createPath('anterior-left-hand', 'M 217 207 L 227 205 Q 232 210, 235 220 Q 236 228, 233 236 Q 230 240, 225 240 Q 218 238, 215 232 Q 212 224, 213 216 Z');
+            svg.appendChild(anteriorLeftHand);
+            
+            // RIGHT ARM (Patient's right, viewer's left) - mirror of left arm
+            const anteriorRightUpperArm = createPath('anterior-right-upper-arm', 'M 115 95 Q 105 100, 95 105 Q 85 115, 82 130 Q 80 145, 82 158 L 95 158 Q 98 145, 100 130 Q 103 115, 110 105 Z');
+            svg.appendChild(anteriorRightUpperArm);
+            
+            const anteriorRightLowerArm = createPath('anterior-right-lower-arm', 'M 95 158 L 82 158 Q 80 165, 78 175 Q 75 190, 73 205 L 83 207 Q 85 192, 87 177 Q 90 165, 93 158 Z');
+            svg.appendChild(anteriorRightLowerArm);
+            
+            const anteriorRightHand = createPath('anterior-right-hand', 'M 83 207 L 73 205 Q 68 210, 65 220 Q 64 228, 67 236 Q 70 240, 75 240 Q 82 238, 85 232 Q 88 224, 87 216 Z');
+            svg.appendChild(anteriorRightHand);
+            
+            // LEFT LEG (Patient's left, viewer's right) - more realistic leg shapes
+            const anteriorLeftThigh = createPath('anterior-left-thigh', 'M 160 195 L 175 195 Q 185 200, 192 215 Q 198 235, 202 260 Q 205 285, 205 310 Q 204 325, 202 335 L 172 335 Q 168 320, 165 305 Q 162 280, 162 255 Q 163 225, 165 210 Z');
+            svg.appendChild(anteriorLeftThigh);
+            
+            const anteriorLeftLeg = createPath('anterior-left-leg', 'M 172 335 L 202 335 Q 203 350, 203 370 Q 203 400, 201 430 Q 199 450, 197 465 L 175 465 Q 173 445, 172 425 Q 171 395, 171 365 Q 171 348, 171 335 Z');
+            svg.appendChild(anteriorLeftLeg);
+            
+            const anteriorLeftFoot = createPath('anterior-left-foot', 'M 175 465 L 197 465 Q 202 470, 207 477 Q 212 485, 213 493 Q 212 500, 207 504 Q 198 507, 188 507 Q 180 505, 175 500 Q 172 493, 173 485 Q 174 477, 175 470 Z');
+            svg.appendChild(anteriorLeftFoot);
+            
+            // RIGHT LEG (Patient's right, viewer's left) - mirror of left leg
+            const anteriorRightThigh = createPath('anterior-right-thigh', 'M 140 195 L 125 195 Q 115 200, 108 215 Q 102 235, 98 260 Q 95 285, 95 310 Q 96 325, 98 335 L 128 335 Q 132 320, 135 305 Q 138 280, 138 255 Q 137 225, 135 210 Z');
+            svg.appendChild(anteriorRightThigh);
+            
+            const anteriorRightLeg = createPath('anterior-right-leg', 'M 128 335 L 98 335 Q 97 350, 97 370 Q 97 400, 99 430 Q 101 450, 103 465 L 125 465 Q 127 445, 128 425 Q 129 395, 129 365 Q 129 348, 129 335 Z');
+            svg.appendChild(anteriorRightLeg);
+            
+            const anteriorRightFoot = createPath('anterior-right-foot', 'M 125 465 L 103 465 Q 98 470, 93 477 Q 88 485, 87 493 Q 88 500, 93 504 Q 102 507, 112 507 Q 120 505, 125 500 Q 128 493, 127 485 Q 126 477, 125 470 Z');
+            svg.appendChild(anteriorRightFoot);
+        }
+
+        function createPosteriorDiagram() {
+            const svg = document.getElementById('posteriorSvg');
+            svg.innerHTML = '';
+            
+            // POSTERIOR VIEW - Looking at patient's back (their right is on viewer's right)
+            
+            // Posterior Head - back of head
+            const posteriorHead = createEllipse('posterior-head', 150, 35, 28, 35);
+            svg.appendChild(posteriorHead);
+            
+            // Posterior Neck - back of neck
+            const posteriorNeck = createPath('posterior-neck', 'M 138 68 Q 135 75, 135 83 L 165 83 Q 165 75, 162 68 Z');
+            svg.appendChild(posteriorNeck);
+            
+            // Posterior Trunk - back with shoulder blades
+            const posteriorTrunk = createPath('posterior-trunk', 'M 135 83 L 115 95 Q 105 100, 100 110 L 95 155 Q 93 165, 95 175 L 205 175 Q 207 165, 205 155 L 200 110 Q 195 100, 185 95 L 165 83 Z');
+            svg.appendChild(posteriorTrunk);
+            
+            // Buttocks - more realistic rounded shapes
+            const rightButtock = createEllipse('right-buttock', 175, 193, 24, 22);
+            svg.appendChild(rightButtock);
+            
+            const leftButtock = createEllipse('left-buttock', 125, 193, 24, 22);
+            svg.appendChild(leftButtock);
+            
+            // RIGHT ARM (Patient's right, viewer's right) - posterior surface
+            const posteriorRightUpperArm = createPath('posterior-right-upper-arm', 'M 185 95 Q 195 100, 205 105 Q 215 115, 218 130 Q 220 145, 218 158 L 205 158 Q 202 145, 200 130 Q 197 115, 190 105 Z');
+            svg.appendChild(posteriorRightUpperArm);
+            
+            const posteriorRightLowerArm = createPath('posterior-right-lower-arm', 'M 205 158 L 218 158 Q 220 165, 222 175 Q 225 190, 227 205 L 217 207 Q 215 192, 213 177 Q 210 165, 207 158 Z');
+            svg.appendChild(posteriorRightLowerArm);
+            
+            const posteriorRightHand = createPath('posterior-right-hand', 'M 217 207 L 227 205 Q 232 210, 235 220 Q 236 228, 233 236 Q 230 240, 225 240 Q 218 238, 215 232 Q 212 224, 213 216 Z');
+            svg.appendChild(posteriorRightHand);
+            
+            // LEFT ARM (Patient's left, viewer's left) - posterior surface
+            const posteriorLeftUpperArm = createPath('posterior-left-upper-arm', 'M 115 95 Q 105 100, 95 105 Q 85 115, 82 130 Q 80 145, 82 158 L 95 158 Q 98 145, 100 130 Q 103 115, 110 105 Z');
+            svg.appendChild(posteriorLeftUpperArm);
+            
+            const posteriorLeftLowerArm = createPath('posterior-left-lower-arm', 'M 95 158 L 82 158 Q 80 165, 78 175 Q 75 190, 73 205 L 83 207 Q 85 192, 87 177 Q 90 165, 93 158 Z');
+            svg.appendChild(posteriorLeftLowerArm);
+            
+            const posteriorLeftHand = createPath('posterior-left-hand', 'M 83 207 L 73 205 Q 68 210, 65 220 Q 64 228, 67 236 Q 70 240, 75 240 Q 82 238, 85 232 Q 88 224, 87 216 Z');
+            svg.appendChild(posteriorLeftHand);
+            
+            // RIGHT LEG (Patient's right, viewer's right) - posterior surface
+            const posteriorRightThigh = createPath('posterior-right-thigh', 'M 160 215 L 175 215 Q 185 220, 192 235 Q 198 255, 202 280 Q 205 305, 205 330 Q 204 345, 202 355 L 172 355 Q 168 340, 165 325 Q 162 300, 162 275 Q 163 245, 165 230 Z');
+            svg.appendChild(posteriorRightThigh);
+            
+            const posteriorRightLeg = createPath('posterior-right-leg', 'M 172 355 L 202 355 Q 203 370, 203 390 Q 203 420, 201 450 Q 199 470, 197 485 L 175 485 Q 173 465, 172 445 Q 171 415, 171 385 Q 171 368, 171 355 Z');
+            svg.appendChild(posteriorRightLeg);
+            
+            const posteriorRightFoot = createPath('posterior-right-foot', 'M 175 485 L 197 485 Q 202 490, 207 497 Q 212 505, 213 513 Q 212 518, 207 519 Q 198 519, 188 517 Q 180 514, 175 510 Q 172 505, 173 497 Q 174 490, 175 485 Z');
+            svg.appendChild(posteriorRightFoot);
+            
+            // LEFT LEG (Patient's left, viewer's left) - posterior surface
+            const posteriorLeftThigh = createPath('posterior-left-thigh', 'M 140 215 L 125 215 Q 115 220, 108 235 Q 102 255, 98 280 Q 95 305, 95 330 Q 96 345, 98 355 L 128 355 Q 132 340, 135 325 Q 138 300, 138 275 Q 137 245, 135 230 Z');
+            svg.appendChild(posteriorLeftThigh);
+            
+            const posteriorLeftLeg = createPath('posterior-left-leg', 'M 128 355 L 98 355 Q 97 370, 97 390 Q 97 420, 99 450 Q 101 470, 103 485 L 125 485 Q 127 465, 128 445 Q 129 415, 129 385 Q 129 368, 129 355 Z');
+            svg.appendChild(posteriorLeftLeg);
+            
+            const posteriorLeftFoot = createPath('posterior-left-foot', 'M 125 485 L 103 485 Q 98 490, 93 497 Q 88 505, 87 513 Q 88 518, 93 519 Q 102 519, 112 517 Q 120 514, 125 510 Q 128 505, 127 497 Q 126 490, 125 485 Z');
+            svg.appendChild(posteriorLeftFoot);
+        }
+
+        function createPath(id, d) {
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', d);
+            path.setAttribute('fill', '#e2e8f0');
+            path.setAttribute('stroke', '#64748b');
+            path.setAttribute('stroke-width', '2');
+            path.classList.add('body-part');
+            path.setAttribute('data-part', id);
+            path.onclick = () => togglePart(id);
+            return path;
+        }
+
+        function createEllipse(id, cx, cy, rx, ry) {
+            const ellipse = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+            ellipse.setAttribute('cx', cx);
+            ellipse.setAttribute('cy', cy);
+            ellipse.setAttribute('rx', rx);
+            ellipse.setAttribute('ry', ry);
+            ellipse.setAttribute('fill', '#e2e8f0');
+            ellipse.setAttribute('stroke', '#64748b');
+            ellipse.setAttribute('stroke-width', '2');
+            ellipse.classList.add('body-part');
+            ellipse.setAttribute('data-part', id);
+            ellipse.onclick = () => togglePart(id);
+            return ellipse;
+        }
+
+        function createRect(id, x, y, width, height) {
+            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('x', x);
+            rect.setAttribute('y', y);
+            rect.setAttribute('width', width);
+            rect.setAttribute('height', height);
+            rect.setAttribute('fill', '#e2e8f0');
+            rect.setAttribute('stroke', '#64748b');
+            rect.setAttribute('stroke-width', '2');
+            rect.classList.add('body-part');
+            rect.setAttribute('data-part', id);
+            rect.onclick = () => togglePart(id);
+            return rect;
+        }
+
+        function togglePart(partId) {
+            if (hasSubmitted) return;
+            
+            const index = selectedParts.indexOf(partId);
+            if (index > -1) {
+                selectedParts.splice(index, 1);
+            } else {
+                selectedParts.push(partId);
+            }
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            // Update SVG highlighting
+            document.querySelectorAll('.body-part').forEach(part => {
+                const partId = part.getAttribute('data-part');
+                if (selectedParts.includes(partId)) {
+                    part.classList.add('selected');
+                } else {
+                    part.classList.remove('selected');
+                }
+            });
+            
+            // Update selected areas display
+            const areasDiv = document.getElementById('selectedAreas');
+            if (selectedParts.length === 0) {
+                areasDiv.innerHTML = '<div class="empty-state">Click on body parts to select burned areas</div>';
+            } else {
+                areasDiv.innerHTML = selectedParts.map(partId => `
+                    <div class="area-tag">
+                        <span>${bodyPartLabels[partId]}</span>
+                        <span class="percentage">${bodyPartPercentages[partId]}%</span>
+                        <span class="remove" onclick="togglePart('${partId}')">×</span>
+                    </div>
+                `).join('');
+            }
+            
+            // Update TBSA calculation
+            const total = selectedParts.reduce((sum, partId) => sum + bodyPartPercentages[partId], 0);
+            // Display with appropriate precision - remove trailing zeros but keep .25, .5, .75
+            const displayValue = total % 1 === 0 ? total.toFixed(0) : total.toFixed(2).replace(/\.?0+$/, '');
+            document.getElementById('tbsaDisplay').textContent = displayValue + '%';
+        }
+
+        function clearSelection() {
+            if (hasSubmitted) return;
+            selectedParts = [];
+            updateDisplay();
+        }
+
+        function submitAnswer() {
+            if (hasSubmitted) return;
+            if (selectedParts.length === 0) {
+                alert('Please select at least one body part before submitting.');
+                return;
+            }
+            
+            hasSubmitted = true;
+            
+            const scenario = scenarios[currentCase];
+            const calculatedTBSA = selectedParts.reduce((sum, partId) => sum + bodyPartPercentages[partId], 0);
+            const isCorrect = Math.abs(calculatedTBSA - scenario.correctTBSA) < 0.5;
+            
+            if (isCorrect) {
+                correctCount++;
+            }
+            
+            // Format TBSA for display - remove trailing zeros but keep .25, .5, .75
+            const displayTBSA = calculatedTBSA % 1 === 0 ? calculatedTBSA.toFixed(0) : calculatedTBSA.toFixed(2).replace(/\.?0+$/, '');
+            
+            const feedbackDiv = document.getElementById('feedbackArea');
+            feedbackDiv.innerHTML = `
+                <div class="feedback ${isCorrect ? 'correct' : 'incorrect'}">
+                    <div class="feedback-title">${isCorrect ? '✓ Correct!' : '✗ Incorrect'}</div>
+                    <p>${isCorrect 
+                        ? `Excellent work! You correctly calculated the TBSA as ${scenario.correctTBSA}%.` 
+                        : `Your calculation of ${displayTBSA}% doesn't match the correct TBSA of ${scenario.correctTBSA}%.`
+                    }</p>
+                    ${!isCorrect ? `
+                        <div class="correct-areas-list">
+                            <strong>Correct areas should be:</strong>
+                            <ul>
+                                ${scenario.correctAreas.map(area => 
+                                    `<li>${bodyPartLabels[area]} (${bodyPartPercentages[area]}%)</li>`
+                                ).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                    <div class="feedback-explanation">
+                        <strong>Explanation:</strong> ${scenario.explanation}
+                    </div>
+                </div>
+            `;
+            
+            // Update button to "Next Case"
+            const submitBtn = document.getElementById('submitBtn');
+            if (currentCase < scenarios.length - 1) {
+                submitBtn.textContent = '→ Next Case';
+                submitBtn.onclick = () => {
+                    loadCase(currentCase + 1);
+                    submitBtn.textContent = '✓ Submit Answer';
+                    submitBtn.onclick = submitAnswer;
+                };
+            } else {
+                submitBtn.textContent = '🎉 View Results';
+                submitBtn.onclick = showCompletion;
+            }
+        }
+
+        function showCompletion() {
+            document.getElementById('practiceScreen').classList.add('hidden');
+            document.getElementById('completionScreen').classList.remove('hidden');
+            
+            const accuracy = (correctCount / scenarios.length) * 100;
+            document.getElementById('correctCount').textContent = correctCount;
+            document.getElementById('accuracyPercent').textContent = accuracy.toFixed(0) + '%';
+        }
+
+        function restartPractice() {
+            currentCase = 0;
+            selectedParts = [];
+            correctCount = 0;
+            hasSubmitted = false;
+            
+            document.getElementById('completionScreen').classList.add('hidden');
+            document.getElementById('instructionsScreen').classList.remove('hidden');
+            
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressBar').textContent = 'Case 0 of 5';
+        }
+    </script>
+</body>
+</html>
